@@ -1,0 +1,4 @@
+<clickhouse>
+    <!-- Por debajo del límite del contenedor (mem_limit), para que ClickHouse cancele consultas antes de que el sistema lo mate. -->
+    <max_server_memory_usage>7000000000</max_server_memory_usage>
+</clickhouse>

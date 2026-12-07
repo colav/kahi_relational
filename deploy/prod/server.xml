@@ -1,0 +1,25 @@
+<clickhouse>
+    <!-- Por debajo del mem_limit del contenedor (6g): ClickHouse cancela consultas antes de que
+         el sistema lo mate. El servidor es compartido (Mongo, Elasticsearch, API). -->
+    <max_server_memory_usage>5000000000</max_server_memory_usage>
+    <mark_cache_size>536870912</mark_cache_size>
+    <index_mark_cache_size>268435456</index_mark_cache_size>
+    <max_concurrent_queries>50</max_concurrent_queries>
+
+    <!-- Disco: logs acotados y sin tablas de métricas que crecen sin límite. -->
+    <logger>
+        <level>information</level>
+        <size>100M</size>
+        <count>3</count>
+    </logger>
+    <query_log>
+        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>
+    </query_log>
+    <metric_log remove="1"/>
+    <asynchronous_metric_log remove="1"/>
+    <trace_log remove="1"/>
+    <text_log remove="1"/>
+    <processors_profile_log remove="1"/>
+    <query_metric_log remove="1"/>
+    <part_log remove="1"/>
+</clickhouse>

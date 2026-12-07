@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kahi_relational"
+version = "0.1.0"
+description = "Kahi (MongoDB) en modelo relacional sobre ClickHouse"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pymongo>=4.6", "clickhouse-connect>=0.7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+kahi-relational = "kahi_relational.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kahi_relational*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

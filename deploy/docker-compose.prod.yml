@@ -1,0 +1,31 @@
+# ClickHouse de kahi_relational en colav.co, aparte del ClickHouse de "observatorio". Publica HTTP solo
+# en 127.0.0.1 del servidor; lo consultan el backend quyca-dev (red del host) y los túneles SSH.
+# Uso: docker compose -p kahi_relational -f docker-compose.prod.yml --env-file .env up -d
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    container_name: ${CH_CONTAINER:-kahi_relational_ch}
+    ports:
+      - "127.0.0.1:${CH_HTTP_PORT:-18123}:8123"
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"  # los usuarios salen de prod/users.xml
+      CH_ADMIN_PASSWORD: ${CH_ADMIN_PASSWORD:?definir en .env}
+      CH_ETL_PASSWORD: ${CH_ETL_PASSWORD:?definir en .env}
+      CH_READ_PASSWORD: ${CH_READ_PASSWORD:?definir en .env}
+      CH_QUYCA_PASSWORD: ${CH_QUYCA_PASSWORD:?definir en .env}
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ./prod/server.xml:/etc/clickhouse-server/config.d/kahi_server.xml:ro
+      - ./prod/users.xml:/etc/clickhouse-server/users.d/kahi_users.xml:ro
+    mem_limit: ${CH_MEM_LIMIT:-6g}
+    cpus: ${CH_CPUS:-6}
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+    logging:
+      driver: json-file
+      options: {max-size: "50m", max-file: "3"}
+    restart: unless-stopped
+
+volumes:
+  ch_data:
+    name: ${CH_VOLUME:-kahi_relational_ch_data}
